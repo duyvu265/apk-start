@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>ApkStart</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+
+<!-- 品牌标记：小尺寸下也要认得出来，所以用矢量而不是 1024 的位图缩到 22px -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2ee6a6"/>
+      <stop offset="55%" stop-color="#12b886"/>
+      <stop offset="100%" stop-color="#0a6f47"/>
+    </linearGradient>
+  </defs>
+  <symbol id="brandMark" viewBox="0 0 48 48">
+    <rect x="1.5" y="1.5" width="45" height="45" rx="13.5" fill="url(#brandGrad)"/>
+    <rect x="1.5" y="1.5" width="45" height="45" rx="13.5" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.4"/>
+    <path d="M18.5 14.5 35 24 18.5 33.5z" fill="#fff"/>
+  </symbol>
+</svg>
+
+<header class="titlebar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="22" height="22"><use href="#brandMark"/></svg>
+    </div>
+    <span class="brand-name">ApkStart</span>
+    <span class="brand-tag" id="engineTag">Chưa kết nối môi trường Android</span>
+  </div>
+  <div class="titlebar-spacer"></div>
+  <div class="titlebar-actions">
+    <button class="icon-btn" id="btnManual" title="Hướng dẫn sử dụng và khắc phục sự cố">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.8 2.8 0 1 1 4.4 2.3c-.9.6-1.8 1.1-1.8 2.4"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="icon-btn" id="btnSettings" title="Cài đặt">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="text" placeholder="Tìm ứng dụng đã cài" autocomplete="off" />
+    </div>
+    <div class="toolbar-right">
+      <button class="btn primary" id="btnInstall">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v10"/><path d="m7 12 5 5 5-5"/><path d="M5 20h14"/></svg>
+        Cài APK
+      </button>
+    </div>
+  </section>
+
+  <section class="content" id="content">
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <div class="empty-art">
+        <svg viewBox="0 0 160 120" width="220">
+          <rect x="18" y="16" width="124" height="50" rx="10" fill="#eef1f4" stroke="#dde2e8"/>
+          <rect x="34" y="34" width="30" height="14" rx="4" fill="#cfd8e3"/>
+          <rect x="72" y="34" width="52" height="6" rx="3" fill="#dde5ee"/>
+          <rect x="72" y="44" width="36" height="6" rx="3" fill="#e6ecf3"/>
+          <path d="M80 76v22m0 0-9-9m9 9 9-9" stroke="#9fb0c2" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="40" y="100" width="80" height="8" rx="4" fill="#eef1f4"/>
+        </svg>
+      </div>
+      <h2>Kéo APK vào đây để cài đặt</h2>
+      <p>Sau khi cài, ứng dụng sẽ có lối tắt trên màn hình nền. Nhấp đúp để chạy trong cửa sổ riêng như phần mềm Windows thông thường.<br/>Nếu đã liên kết tệp .apk, bạn cũng có thể nhấp đúp APK trong File Explorer để cài bằng ApkStart.</p>
+      <button class="btn primary lg" id="btnInstall2">Chọn tệp APK</button>
+      <p class="hint" id="emptyHint"></p>
+    </div>
+  </section>
+
+  <footer class="statusbar">
+    <div class="status-left">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Đang kiểm tra môi trường Android…</span>
+      <button class="status-chip" id="envChip" hidden></button>
+    </div>
+    <div class="status-right">
+      <span class="status-item status-net" id="statusNet" hidden></span>
+      <span class="sep" id="statusNetSep" hidden></span>
+      <span class="status-item" id="statusDevice"></span>
+      <span class="sep"></span>
+      <span class="status-item" id="statusStats"></span>
+      <span class="sep"></span>
+      <a class="status-item powered-link" href="https://github.com/RoutineMiku/apkstart" target="_blank" rel="noopener">Powered by RoutineMiku</a>
+    </div>
+  </footer>
+</main>
+
+<!-- 启动欢迎卡：替代原来散落的各种启动小提示 -->
+<div class="modal-mask welcome-mask" id="welcomeMask" hidden>
+  <div class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeHi">
+    <div class="welcome-hero">
+      <div class="welcome-halo"></div>
+      <div class="welcome-badge"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><use href="#brandMark"/></svg></div>
+      <div class="welcome-hi" id="welcomeHi">Xin chào</div>
+      <div class="welcome-sub" id="welcomeSub">ApkStart đã sẵn sàng</div>
+    </div>
+    <div class="welcome-body">
+      <div class="welcome-stats" id="welcomeStats"></div>
+      <div class="welcome-tips" id="welcomeTips"></div>
+      <label class="welcome-opt">
+        <input type="checkbox" id="welcomeNever" />
+        <span>Không tự hiển thị lần sau</span>
+      </label>
+    </div>
+    <div class="welcome-actions">
+      <button class="btn ghost" id="welcomeSettings">Mở cài đặt</button>
+      <button class="btn primary" id="welcomeOk">Bắt đầu</button>
+    </div>
+  </div>
+</div>
+
+<!-- 安装进度 -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- 拖放遮罩 -->
+<div class="dropzone" id="dropzone">
+  <div class="dropzone-inner">
+    <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+    <strong>Thả chuột để bắt đầu cài</strong>
+    <span>Hỗ trợ một hoặc nhiều tệp .apk</span>
+  </div>
+</div>
+
+<!-- 右键菜单 -->
+<div class="ctxmenu" id="ctxmenu"></div>
+
+<!-- 设置 -->
+<div class="modal-mask" id="settingsMask">
+  <div class="modal">
+    <header class="modal-head">
+      <h2>Cài đặt</h2>
+      <div class="set-search-wrap">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="setSearch" class="set-search" type="search" autocomplete="off" placeholder="Tìm cài đặt: ngang / bộ nhớ / proxy / ảnh chụp…" />
+        <button class="set-search-clear" id="btnClearSearch" type="button" hidden aria-label="Xóa nội dung tìm kiếm">×</button>
+      </div>
+      <button class="icon-btn" id="btnCloseSettings">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div class="modal-main">
+      <nav class="set-nav" id="setNav" aria-label="Danh mục cài đặt">
+        <button class="set-nav-item on" type="button" data-cat="basic">
+          <span class="set-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+          <span class="set-nav-label">Cơ bản & cài đặt</span>
+          <span class="set-nav-badge" data-badge="basic" hidden></span>
+        </button>
+        <button class="set-nav-item" type="button" data-cat="display">
+          <span class="set-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 20h6M12 17v3"/></svg></span>
+          <span class="set-nav-label">Hiển thị & cửa sổ</span>
+          <span class="set-nav-badge" data-badge="display" hidden></span>
+        </button>
+        <button class="set-nav-item" type="button" data-cat="input">
+          <span class="set-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M17 10v4"/></svg></span>
+          <span class="set-nav-label">Điều khiển & nhập liệu</span>
+          <span class="set-nav-badge" data-badge="input" hidden></span>
+        </button>
+        <button class="set-nav-item" type="button" data-cat="perf">
+          <span class="set-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+          <span class="set-nav-label">Hiệu năng & tài nguyên</span>
+          <span class="set-nav-badge" data-badge="perf" hidden></span>
+        </button>
+        <button class="set-nav-item" type="button" data-cat="net">
+          <span class="set-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="16" r="1.6"/></svg></span>
+          <span class="set-nav-label">Mạng & tải xuống</span>
+          <span class="set-nav-badge" data-badge="net" hidden></span>
+        </button>
+        <button class="set-nav-item" type="button" data-cat="diag">
+          <span class="set-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8v5c0 5 3.8 7.6 9 9 5.2-1.4 9-4 9-9V8z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="set-nav-label">Chẩn đoán & sửa lỗi</span>
+          <span class="set-nav-badge" data-badge="diag" hidden></span>
+        </button>
+        <button class="set-nav-item" type="button" data-cat="files">
+          <span class="set-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+          <span class="set-nav-label">Tích hợp & tệp</span>
+          <span class="set-nav-badge" data-badge="files" hidden></span>
+        </button>
+        <button class="set-nav-item" type="button" data-cat="about">
+          <span class="set-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+          <span class="set-nav-label">Cập nhật & giới thiệu</span>
+          <span class="set-nav-badge" data-badge="about" hidden></span>
+        </button>
+      </nav>
+    <div class="modal-body" id="settingsBody">
+      <div class="group" id="runtimeGroup" data-cat="basic">
+        <div class="group-title">Môi trường Android</div>
+        <div class="field">
+          <label>Trạng thái</label>
+          <div class="row" style="align-items:center;">
+            <span class="inline-note" id="setupStateText">Đang kiểm tra…</span>
+            <span style="flex:1"></span>
+            <button class="btn primary sm" id="btnDeployAll">Thiết lập tự động</button>
+            <button class="btn ghost sm" id="btnSetupAdvanced">Nâng cao: kết nối môi trường có sẵn</button>
+          </div>
+          <span class="sub" id="setupNote">Tự động hoàn toàn: không cần chọn ảnh hệ thống, bật tăng tốc hay chỉnh bộ nhớ</span>
+        </div>
+        <div class="field">
+          <div class="steps" id="setupSteps"></div>
+        </div>
+        <div id="envCheck" class="env-check" hidden></div>
+
+        <div class="setup-guide" id="setupGuide" hidden>
+          <h2>Cài Android vào ổ đĩa ảo</h2>
+          <p class="guide-sub">Cửa sổ máy ảo đã mở. Thực hiện 6 bước dưới đây một lần; sau đó ApkStart sẽ khởi động trực tiếp từ ổ đĩa, không cần dùng ảnh hệ thống nữa.</p>
+          <ol class="guide-list">
+            <li><b>Menu khởi động</b>: nhấn <kbd>↓</kbd> chọn <code>Installation - Install Android-x86 to harddisk</code>, rồi nhấn Enter</li>
+            <li><b>Chọn phân vùng</b>: chọn <code>Create/Modify partitions</code>; nếu được hỏi có dùng GPT không, chọn <code>No</code></li>
+            <li><b>Phân vùng bằng cfdisk</b>: <code>New</code> → <code>Primary</code> → nhấn Enter để dùng dung lượng mặc định → <code>Bootable</code> → <code>Write</code> → nhập <code>yes</code> → <code>Quit</code></li>
+            <li><b>Định dạng</b>: chọn <code>vda1</code> → khi được hỏi, chọn định dạng <code>ext4</code> → <code>Yes</code></li>
+            <li><b>Bộ nạp khởi động và hệ thống</b>: chọn <code>Yes</code> cho <code>Install GRUB</code> và <code>Install /system as read-write</code></li>
+            <li><b>Hoàn tất</b>: khi tiến độ đạt 100%, nhấn nút bên dưới “Tôi đã cài xong” (ApkStart sẽ tự khởi động lại và tiếp quản)</li>
+          </ol>
+          <p class="guide-tip">Nếu sau đó adb báo chưa kết nối: trong cửa sổ máy ảo, nhấn <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F1</kbd> để mở terminal, chạy
+            <code>setprop service.adb.tcp.port 5555</code>、<code>stop adbd</code>、<code>start adbd</code>，
+            rồi nhấn <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F7</kbd> để quay lại giao diện đồ họa.</p>
+          <div class="guide-foot">
+            <button class="btn primary" id="btnMarkInstalled">Tôi đã cài xong</button>
+            <button class="btn ghost" id="btnGuideClose">Để sau</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="group" data-cat="basic">
+        <div class="group-title">Chế độ tự động (mặc định, không cần cấu hình)</div>
+        <div class="field">
+          <label>Tự điều chỉnh theo máy tính</label>
+          <div class="inline-note" id="autoProfileText">Đang kiểm tra…</div>
+          <span class="sub">Bộ nhớ, số lõi, chế độ hiển thị, cổng và tăng tốc đều được tự chọn; nếu khởi động lỗi, ứng dụng sẽ tự thử cấu hình dự phòng.
+            ApkStart dùng <b>cổng adb riêng 5044</b> (adb của hệ thống dùng cổng 5037), vì vậy <code>adb devices</code> sẽ không hiển thị máy Android này — đây là cách ly có chủ đích. Muốn kết nối, hãy đặt
+            <code>$env:ANDROID_ADB_SERVER_PORT=5044</code> rồi chạy adb.
+            Không chạy <code>adb connect</code> tới cổng 5555 vì có thể làm hiện hộp thoại “Cho phép gỡ lỗi USB?” đè lên ứng dụng.</span>
+        </div>
+        <div class="field">
+          <label>Tổng dung lượng ổ đĩa (môi trường Android + dữ liệu + bộ nhớ đệm)</label>
+          <div class="row">
+            <span class="inline-note" id="usageText">Đang tính…</span>
+            <button class="btn ghost sm" id="btnCleanup">Dọn tệp có thể xóa</button>
+            <button class="btn ghost sm" id="btnLeftovers" title="Quét và xóa thư mục chương trình, mục gỡ cài đặt không còn hiệu lực và tệp cập nhật tạm từ phiên bản cũ">Dọn phần còn sót</button>
+            <button class="btn ghost sm" id="btnRepairNetwork" title="Dùng khi máy ảo Android không có mạng (trang trực tuyến trong ứng dụng bị đen hoặc tải mãi). Thao tác đặt lại dữ liệu Android để sửa mạng; danh sách ứng dụng vẫn được giữ và ứng dụng sẽ tự cài lại khi mở">Sửa lỗi mạng</button>
+            <button class="btn ghost sm danger" id="btnResetData" title="Xóa dữ liệu người dùng Android, ứng dụng đã cài và ảnh chụp khởi động nhanh để đưa hệ thống về trạng thái mới cài">Đặt lại dữ liệu Android</button>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="chkCleanSnapshots" />
+            <span>Xóa cả ảnh chụp khởi động nhanh của AVD hiện tại (môi trường sẽ dừng trước; có thể giải phóng vài GB)</span>
+          </label>
+          <span class="sub">Các ứng dụng dùng chung một ảnh hệ thống; dữ liệu được lưu theo từng lớp riêng. Có thể dọn ảnh hệ thống cũ, ảnh chụp, nhật ký và tệp khóa. Nhật ký tự xoay vòng khi đạt giới hạn. “Đặt lại dữ liệu Android” sẽ xóa vài GB dữ liệu người dùng nhưng giữ nguyên hệ thống.</span>
+        </div>
+        <div class="runtime-actions">
+          <button class="btn ghost sm" id="btnDiagnostics">Xuất báo cáo chẩn đoán</button>
+          <button class="btn ghost sm" id="btnRebuildShortcuts">Tạo lại lối tắt</button>
+          <span class="inline-note">Báo cáo giúp tìm lỗi; thao tác tạo lại sẽ bổ sung lối tắt trên màn hình nền và menu Start</span>
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Khởi chạy cùng Windows (mặc định bật)</label>
+            <span class="sub">Tự chạy trong khay hệ thống khi đăng nhập Windows; nhấp đúp biểu tượng để mở ứng dụng mà không cần khởi động thủ công.</span>
+          </div>
+          <input type="checkbox" id="setAutoStart" class="switch" />
+        </div>
+      </div>
+
+      <div class="group" data-cat="display">
+        <div class="group-title">Cửa sổ ứng dụng</div>
+        <div class="field">
+          <label>Chế độ hiển thị</label>
+          <select id="setDisplayMode">
+            <option value="window">Cửa sổ dọc (có thể đổi kích thước; ghi nhớ riêng cho từng ứng dụng)</option>
+            <option value="fullscreen">Toàn màn hình (giữ tỷ lệ điện thoại, có thể có viền đen hai bên)</option>
+          </select>
+          <span class="sub">Nhấn <b>F11</b> hoặc nhấp phải biểu tượng khay hệ thống để chuyển đổi. Toàn màn hình chỉ phóng to cửa sổ, không làm méo hình và không khởi động lại ứng dụng.</span>
+        </div>
+        <div class="field">
+          <label>Tự động toàn màn hình</label>
+          <select id="setAutoFullscreen">
+            <option value="off">Tắt (dùng chế độ hiển thị đã chọn ở trên)</option>
+            <option value="on">Bật · Tự chuyển toàn màn hình mỗi khi mở ứng dụng</option>
+          </select>
+          <span class="sub">Khi bật, ứng dụng sẽ mở toàn màn hình mà không cần nhấn F11. Kết hợp với chế độ ngang bên dưới sẽ cho kết quả tốt nhất vì tỷ lệ màn hình khớp hơn, giảm viền đen.</span>
+        </div>
+        <div class="field">
+          <label>Hướng màn hình</label>
+          <select id="setOrientationMode">
+            <option value="auto">Theo ứng dụng (khuyên dùng · tự chọn dọc/ngang để vừa khung hình)</option>
+            <option value="portrait">Luôn dọc (tỷ lệ điện thoại, phù hợp xem video ngắn và đọc truyện)</option>
+            <option value="landscape">Luôn ngang (khung rộng, phù hợp xem phim và chơi game)</option>
+          </select>
+          <span class="sub">Hướng dọc/ngang của Android phụ thuộc vào <b>hướng thật của màn hình điện thoại ảo</b>. Nếu hướng này khác với hướng ứng dụng yêu cầu, Android sẽ hiển thị một dải hình hẹp ở giữa và chừa viền đen; đổi kích thước cửa sổ hay độ phân giải cũng không khắc phục được.
+            Chế độ “Theo ứng dụng” đọc hướng từ APK và tự đặt màn hình phù hợp khi khởi chạy. Chỉ khi cần đổi hướng môi trường mới phải khởi động lại (khoảng vài chục giây); những lần mở sau cùng hướng sẽ nhanh hơn.</span>
+        </div>
+        <div class="field">
+          <label>Tự xoay màn hình Android</label>
+          <select id="setAutoRotate">
+            <option value="on">Bật (mặc định) · Cài đặt Android hiển thị tự xoay đang bật</option>
+            <option value="off">Tắt · Quay lại hành vi khóa hướng cũ</option>
+          </select>
+          <span class="sub">Công tắc <b>tự xoay trong Android mặc định được bật</b>. Tùy chọn này không quyết định hướng hình ảnh; hướng màn hình vẫn theo chính sách bên trên và không bị cảm biến làm lệch. Chỉ một số ứng dụng đọc giá trị công tắc này.</span>
+        </div>
+        <div class="field">
+          <label>Bố cục máy tính bảng</label>
+          <select id="setTabletMode">
+            <option value="on">Bật (khuyên dùng · mật độ 190 dpi, dùng bố cục máy tính bảng)</option>
+            <option value="off">Tắt (mật độ mặc định, dùng bố cục điện thoại)</option>
+          </select>
+          <span class="sub">Chiều rộng 720 ở mật độ 190 dpi tương đương 606 dp, vượt ngưỡng 600 dp để bật bố cục máy tính bảng của Android. Tắt tùy chọn này sẽ quay lại bố cục điện thoại (chữ lớn hơn, ít thông tin hơn). Thay đổi có hiệu lực khi mở ứng dụng lần sau.</span>
+        </div>
+        <div class="field">
+          <label>Hướng màn hình hiện tại</label>
+          <select id="setLandscape">
+            <option value="portrait">Màn hình dọc</option>
+            <option value="landscape">Màn hình ngang</option>
+          </select>
+          <span class="sub">Đây là hướng màn hình vật lý mà môi trường Android <b>đang sử dụng</b>, được tự đặt theo chính sách phía trên. Bạn chỉ tự quyết định hoàn toàn khi chọn chế độ “Luôn dọc/ngang”.</span>
+        </div>
+        <div class="field">
+          <label>Cách hiển thị cửa sổ</label>
+          <select id="setWindowEmbed">
+            <option value="detached">Cửa sổ riêng (mặc định, khuyên dùng) · hiệu năng và đổi kích thước ổn định nhất</option>
+            <option value="embed">Nhúng cửa sổ · hình ảnh Android nằm trong ApkStart, thanh tiêu đề có nút xoay</option>
+          </select>
+          <span class="sub">Cửa sổ riêng do trình giả lập trực tiếp kết xuất nên kéo, đổi kích thước và xoay mượt, ít gặp viền đen hoặc lệch thao tác; đổi lại sẽ có thêm biểu tượng trên thanh tác vụ (xoay ngang bằng menu khay hệ thống hoặc Ctrl+Alt+R). Chế độ nhúng đồng bộ giao diện hơn và có nút xoay, nhưng có thể giảm khung hình hoặc xuất hiện viền đen khi đổi kích thước, xoay hay chuyển ứng dụng. Thay đổi có hiệu lực ở lần mở ứng dụng tiếp theo.</span>
+        </div>
+        <div class="field" id="portraitField">
+          <label>Kích thước hình ảnh dọc</label>
+          <select id="setPortrait">
+            <option value="720x1280">Nhỏ · 720 × 1280</option>
+            <option value="900x1600">Vừa · 900 × 1600</option>
+            <option value="1080x1920">Lớn · 1080 × 1920</option>
+            <option value="1440x2560">Rất lớn · 1440 × 2560</option>
+          </select>
+          <span class="sub">Ở chế độ cửa sổ, bạn có thể kéo viền để đổi kích thước. Tùy chọn này điều chỉnh độ phân giải kết xuất bên trong Android; kích thước càng nhỏ càng tiết kiệm tài nguyên.</span>
+        </div>
+      </div>
+
+      <div class="group" data-cat="input">
+        <div class="group-title">Điều khiển chuột</div>
+        <div class="field">
+          <label>Chuột trái · Xác nhận / nhấn</label>
+          <span class="sub">Trình giả lập mặc định dùng chuột trái như thao tác chạm; giữ và kéo để cuộn. Không cần cấu hình thêm.</span>
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Chuột phải · Quay lại Android</label>
+            <span class="sub">Mặc định trình giả lập cũng coi chuột phải là thao tác nhấn, dễ bấm nhầm. Bật tùy chọn này để chuột phải chỉ thực hiện thao tác quay lại.</span>
+          </div>
+          <input type="checkbox" id="setMouseRightBack" class="switch" />
+        </div>
+        <div class="field">
+          <label>Con lăn · Cuộn</label>
+          <select id="setMouseWheelMode">
+            <option value="smooth">Mượt (khuyên dùng) · Gộp nhiều nấc cuộn thành một thao tác vuốt</option>
+            <option value="native">Mặc định · Để trình giả lập xử lý từng nấc</option>
+            <option value="off">Tắt · Không chặn con lăn</option>
+          </select>
+          <span class="sub">Chế độ mượt gộp các nấc cuộn gần nhau thành một thao tác vuốt, tránh cuộn giật và không khởi chạy tiến trình adb cho từng nấc.</span>
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Nút phụ của chuột · Quay lại / Tiến tới (mặc định tắt)</label>
+            <span class="sub">Ánh xạ nút phụ cần móc chuột toàn cục. Móc chỉ hoạt động khi cửa sổ ApkStart ở phía trước và được gỡ ngay khi mất tiêu điểm hoặc đóng cửa sổ, không làm chậm màn hình nền.</span>
+          </div>
+          <input type="checkbox" id="setMouseSideButtons" class="switch" />
+        </div>
+        <div class="field">
+          <span class="sub">Các ánh xạ trên chỉ có hiệu lực khi cửa sổ ứng dụng ở phía trước. Khi quay lại màn hình nền hoặc đóng cửa sổ, chuột hoạt động như bình thường trong Windows.</span>
+        </div>
+      </div>
+
+      <div class="group" data-cat="input">
+        <div class="group-title">Ánh xạ bàn phím</div>
+        <div class="field switch-field">
+          <div>
+            <label>Bật ánh xạ bàn phím</label>
+            <span class="sub">Ánh xạ phím thành thao tác nhấn hoặc vuốt trên màn hình Android. Hữu ích khi chơi game di động bằng bàn phím (WASD để di chuyển, J/K để dùng kỹ năng...).
+              Có thể cấu hình riêng cho từng ứng dụng: nhấp phải thẻ ứng dụng → “Ánh xạ phím” để chọn mẫu hoặc tùy chỉnh.</span>
+          </div>
+          <input type="checkbox" id="setKeymapEnabled" class="switch" />
+        </div>
+        <div class="field">
+          <span class="sub" id="keymapHint">Ứng dụng hiện chưa được cấu hình ánh xạ phím. Nhấp phải thẻ ứng dụng để áp dụng nhanh mẫu có sẵn.</span>
+        </div>
+      </div>
+
+      <div class="group" id="perfGroup" data-cat="perf">
+        <div class="group-title">Hiệu năng và mức sử dụng tài nguyên</div>
+        <div class="field">
+          <label>Chế độ tài nguyên</label>
+          <select id="setResourceMode">
+            <option value="save">Tiết kiệm · 2 lõi / ưu tiên ứng dụng phía trước / 540p (máy cũ, chạy nền)</option>
+            <option value="balanced">Cân bằng · một nửa số lõi vật lý / 720p (khuyên dùng)</option>
+            <option value="smooth">Mượt · không giới hạn lõi / ưu tiên ngang ứng dụng phía trước (video, trò chơi)</option>
+          </select>
+          <span class="sub">Quyết định mức CPU dành cho máy ảo Android và độ nét hình ảnh. Nếu video bị giật, hãy chọn “Mượt”; nếu chỉ chạy ứng dụng nhẹ ở nền, chọn “Tiết kiệm”. Thay đổi có hiệu lực khi mở ứng dụng lần sau.</span>
+        </div>
+        <div class="field two">
+          <div>
+            <label>Chất lượng hình ảnh (độ phân giải kết xuất Android)</label>
+            <select id="setRenderSize">
+              <option value="auto">Tự động (theo trạng thái tăng tốc)</option>
+              <option value="540x960">Mượt · 540 × 960</option>
+              <option value="720x1280">Cân bằng · 720 × 1280</option>
+              <option value="1080x1920">Độ nét cao · 1080 × 1920</option>
+            </select>
+          </div>
+          <div>
+            <label>Phân vùng dữ liệu Android (nơi cài ứng dụng và trò chơi)</label>
+            <select id="setDataGB">
+              <option value="0">Tự động</option>
+              <option value="4">4 GB</option>
+              <option value="6">6 GB</option>
+              <option value="8">8 GB</option>
+              <option value="12">12 GB</option>
+              <option value="16">16 GB</option>
+              <option value="24">24 GB</option>
+              <option value="32">32 GB</option>
+              <option value="48">48 GB</option>
+              <option value="64">64 GB (dành cho trò chơi khoảng 50 GB)</option>
+              <option value="96">96 GB</option>
+              <option value="128">128 GB</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <div class="row">
+            <button class="btn ghost sm" id="btnGrowData">Mở rộng ngay</button>
+            <span class="sub" style="flex:1;margin:0">Mở rộng trực tiếp, giữ nguyên ứng dụng và dữ liệu đã lưu; lần mở tiếp theo sẽ lâu hơn khoảng vài chục giây.</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="sub" id="dataNote">Đang đọc thông tin phân vùng dữ liệu…</span>
+        </div>
+        <div class="field">
+          <label>Ngôn ngữ hệ thống Android</label>
+          <select id="setLocale">
+            <option value="zh-CN">Tiếng Trung giản thể (khuyên dùng)</option>
+            <option value="zh-TW">Tiếng Trung phồn thể</option>
+            <option value="en-US">Tiếng Anh (ngôn ngữ gốc của ảnh hệ thống)</option>
+            <option value="ja-JP">Tiếng Nhật</option>
+            <option value="ko-KR">Tiếng Hàn</option>
+          </select>
+          <span class="sub">Ngôn ngữ dùng trong cài đặt hệ thống, hộp thoại quyền và định dạng ngày. Được áp dụng cho máy ảo khi khởi động; <b>có hiệu lực sau khi khởi động lại môi trường</b>. Tùy chọn này không ảnh hưởng đến bộ gõ tiếng Trung bên dưới.</span>
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Bộ gõ tiếng Trung (khuyên dùng)</label>
+            <span class="sub">Ảnh hệ thống chỉ có bàn phím tiếng Anh. Bật tùy chọn này để cài và bật bộ gõ Google Pinyin đi kèm, giúp nhập tiếng Trung trong ứng dụng Android. Tắt để dùng bộ gõ mặc định của hệ thống.</span>
+          </div>
+          <input type="checkbox" id="setChineseIme" class="switch" />
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Tăng tốc mạng (khuyên dùng)</label>
+            <span class="sub">Dùng DNS công cộng trong nước cho Android (Alibaba/Tencent). DNS của máy chủ có thể phản hồi chậm khi dùng VPN hoặc mạng công ty, khiến ứng dụng video tải trang đầu lâu hơn. Tắt nếu gặp sự cố truy cập tên miền nội bộ.</span>
+          </div>
+          <input type="checkbox" id="setFastDns" class="switch" />
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Âm thanh Android</label>
+            <span class="sub">Cho phép phát âm báo và âm thanh video. Chỉ tắt nếu bạn không cần âm thanh và muốn tiết kiệm thêm CPU.</span>
+          </div>
+          <input type="checkbox" id="setAudio" class="switch" />
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Giữ ảnh chụp khởi động nhanh (khuyên dùng)</label>
+            <span class="sub">Mở ứng dụng lần sau chỉ mất vài giây; đổi lại cần thêm khoảng 2–3 GB cho <code>ram.bin</code>. Có thể tắt nếu thiếu dung lượng; chỉ ảnh hưởng tốc độ khởi động, không ảnh hưởng ứng dụng hay dữ liệu đã lưu.</span>
+          </div>
+          <input type="checkbox" id="setKeepSnapshot" class="switch" />
+        </div>
+        <details class="mini-details">
+          <summary>Chi tiết máy ảo (nâng cao)</summary>
+          <div class="field switch-field">
+            <div>
+              <label>Máy ảo gọn nhẹ</label>
+              <span class="sub">Giới hạn số CPU ảo và hạ mức ưu tiên tiến trình để nhường CPU cho Windows. Chế độ “Tài nguyên” bên trên đã tự điều chỉnh tùy chọn này.</span>
+            </div>
+            <input type="checkbox" id="setLiteMode" class="switch" />
+          </div>
+          <div class="field">
+            <label>Mức ưu tiên máy ảo</label>
+            <select id="setPriorityMode">
+              <option value="balanced">Cân bằng (khuyên dùng) · ưu tiên cửa sổ đang hoạt động</option>
+              <option value="performance">Ưu tiên hiệu năng · máy ảo có mức ưu tiên ngang ứng dụng phía trước</option>
+              <option value="game">Trò chơi / độ trễ thấp · ưu tiên máy ảo cao, phù hợp game FPS và game âm nhạc</option>
+            </select>
+            <span class="sub">Chế độ trò chơi giữ mức ưu tiên CPU cao cho máy ảo Android và giảm thăm dò từ máy chủ để giảm độ trễ thao tác và hình ảnh; đổi lại, các chương trình khác có thể chậm hơn. Khi không có cửa sổ ứng dụng, máy ảo vẫn tự hạ ưu tiên.</span>
+          </div>
+        </details>
+        <div class="field switch-field">
+          <div>
+            <label>Tắt sâu các dịch vụ nền của hệ thống</label>
+            <span class="sub">Tắt thêm các gói chạy nền như Play Store, trình hướng dẫn cài đặt và dịch vụ in, chỉ giữ thành phần cần thiết để chạy ứng dụng. Nếu ứng dụng báo thiếu Google Play Services, hãy tắt tùy chọn này để khôi phục.</span>
+          </div>
+          <input type="checkbox" id="setDeepTrim" class="switch" />
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Khởi động làm nóng trước (khuyên dùng)</label>
+            <span class="sub">Sau khi mở ApkStart, môi trường Android sẽ được khởi động sẵn ở nền (cửa sổ luôn ẩn). Lần mở ứng dụng tiếp theo gần như không phải chờ. Đổi lại, máy dùng khoảng 1 GB RAM khi nhàn rỗi; nếu tắt, lần mở ứng dụng đầu tiên sẽ phải khởi động nguội.</span>
+          </div>
+          <input type="checkbox" id="setPrewarm" class="switch" />
+        </div>
+        <div class="field">
+          <span class="sub">Môi trường Android chỉ khởi động một lần và duy trì chạy; các lần sau chỉ mở ứng dụng cần dùng thay vì khởi động lại toàn hệ thống. Khi đóng cửa sổ cuối cùng, ứng dụng sẽ dọn tiến trình nền và tạm dừng máy ảo để lần mở tiếp theo nhanh hơn.</span>
+        </div>
+      </div>
+
+      <div class="group" id="downloadGroup" data-cat="net">
+        <div class="group-title">Nguồn tải xuống và cập nhật</div>
+        <div class="field">
+          <label>Nguồn cập nhật và tải xuống</label>
+          <select id="setSourcePref">
+            <option value="auto">Tự chọn nguồn nhanh nhất (khuyên dùng)</option>
+            <option value="gitee">Chỉ dùng Gitee (thường nhanh hơn trong nước)</option>
+            <option value="github">Chỉ dùng GitHub</option>
+          </select>
+          <span class="sub">Chế độ “Tự động” kiểm tra phiên bản mới trên GitHub và Gitee, tải thử 256 KB từ từng địa chỉ để đo tốc độ rồi dùng nguồn nhanh nhất. Một nguồn không truy cập được sẽ không ảnh hưởng đến việc cập nhật.</span>
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Tự thử máy chủ tăng tốc công khai</label>
+            <span class="sub">Nếu kết nối trực tiếp GitHub chậm, ứng dụng sẽ đo tốc độ qua ghfast.top và gh-proxy.com. Các dịch vụ này chỉ chuyển tiếp tệp phát hành công khai, không truy cập tài khoản. Tắt để chỉ dùng kết nối trực tiếp và tiền tố do bạn nhập.</span>
+          </div>
+          <input type="checkbox" id="setAutoMirror" class="switch" />
+        </div>
+        <div class="field">
+          <label>Tiền tố máy chủ tải xuống (không bắt buộc, tăng tốc GitHub)</label>
+          <input id="setMirrorPrefix" type="text" placeholder="Ví dụ: https://ghfast.top/" />
+          <span class="sub">Nếu nhập, ứng dụng chỉ dùng tiền tố này và không thử hai máy chủ công khai bên trên. Để trống để dùng chế độ tự động. Tiền tố sẽ được ghép trước địa chỉ tải xuống.</span>
+        </div>
+        <div class="field">
+          <label>Số luồng tải xuống (1–16, mặc định 8)</label>
+          <input id="setConnections" type="number" min="1" max="16" step="1" />
+          <span class="sub">Tệp lớn được tải song song theo từng phần. Mặc định 8 luồng thường tận dụng tốt kết nối gia đình; có thể thử 16 nếu mạng ổn định.</span>
+        </div>
+        <details class="mini-details">
+          <summary>Nguồn cập nhật Gitee (không bắt buộc)</summary>
+          <div class="field">
+            <label>Token chỉ đọc Gitee (thường không cần nhập)</label>
+            <input id="setGiteeToken" type="password" placeholder="Để trống: kho công khai có thể đọc ẩn danh" />
+            <span class="sub">Kho mã nguồn này công khai nên có thể đọc danh sách bản phát hành Gitee mà không cần đăng nhập; để trống vẫn dùng được Gitee.
+              Chỉ cần nhập nếu Gitee giới hạn tốc độ (lỗi 403/429) hoặc bạn cần đọc nhánh riêng tư:
+              vào gitee.com → Cài đặt → Mã thông báo cá nhân, chỉ chọn “projects”. Token chỉ dùng để đọc danh sách bản phát hành, không tải lên dữ liệu.</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="group" id="preflightGroup" data-cat="diag">
+        <div class="group-title">Kiểm tra máy tính · cấu hình tự động</div>
+        <div class="field">
+          <span class="sub">Kiểm tra máy tính: CPU đã bật ảo hóa chưa, Windows Hypervisor Platform có sẵn không, loại card đồ họa, dung lượng VRAM, bộ nhớ và phiên bản hệ thống có đáp ứng không. Các mục có thể tự điều chỉnh (bộ nhớ / số lõi / chất lượng hình ảnh / bộ kết xuất) sẽ được cập nhật trong cài đặt và lưu thành cấu hình. Tùy chọn cần quyền quản trị sẽ có nút thao tác; mục chỉ chỉnh được trong BIOS sẽ có hướng dẫn.</span>
+        </div>
+        <div class="field">
+          <div class="row">
+            <button class="btn primary sm" id="btnPreflight">Kiểm tra ngay</button>
+            <button class="btn ghost sm" id="btnPreflightApply" hidden>Áp dụng cấu hình đề xuất</button>
+          </div>
+        </div>
+        <div id="preflightList" class="drv-list"></div>
+        <div class="field">
+          <span class="sub" id="preflightSummary"></span>
+        </div>
+      </div>
+
+      <div class="group" id="driverGroup" data-cat="diag">
+        <div class="group-title">Trình điều khiển · bản vá tương thích</div>
+        <div class="field">
+          <span class="sub">Một số máy cần thay đổi tham số khởi động mới chạy được (GPU cũ có GLES thấp, chưa bật tăng tốc phần cứng hoặc trình điều khiển gây lỗi khi kết xuất bằng GPU).
+            Cấu hình tương thích là tệp JSON xác định máy nào phù hợp và tham số khởi động nào cần thay đổi. Bạn có thể tự tạo, nhập hoặc chia sẻ.
+            Cấu hình chỉ sửa các tham số nằm trong danh sách cho phép, <b>không thực thi mã</b>; không khớp thì sẽ không có hiệu lực.</span>
+        </div>
+        <div class="field">
+          <span class="sub" id="drvSummary">Đang đọc cấu hình…</span>
+        </div>
+        <div id="drvList" class="drv-list"></div>
+        <div class="field">
+          <div class="row">
+            <button class="btn ghost sm" id="btnDrvReload">Làm mới</button>
+            <button class="btn ghost sm" id="btnDrvImport">Nhập cấu hình…</button>
+            <button class="btn ghost sm" id="btnDrvFolder">Mở thư mục cấu hình</button>
+            <button class="btn ghost sm" id="btnDrvExport">Xuất mẫu cho máy này</button>
+          </div>
+          <span class="sub">“Xuất mẫu cho máy này” sẽ điền sẵn điều kiện phù hợp với cấu hình hiện tại. Chỉnh <code>gpuMode</code> / <code>forceTcg</code> trong <code>effect</code> để sử dụng. Xem mô tả trường trong <code>docs/drivers.md</code>.</span>
+        </div>
+      </div>
+
+      <div class="group" id="autodebugGroup" data-cat="diag">
+        <div class="group-title">Tự động kiểm tra · chẩn đoán thông minh</div>
+        <div class="field">
+          <span class="sub">Định kỳ kiểm tra trạng thái môi trường Android, quyền adb, dung lượng ổ đĩa, phân vùng dữ liệu, ảnh chụp nhanh và xung đột cài đặt.
+            Chỉ thông báo một lần khi phát hiện vấn đề nghiêm trọng <b>mới</b>; các vấn đề khác được liệt kê bên dưới.</span>
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Bật tự động kiểm tra (mặc định bật)</label>
+            <span class="sub">Tắt để ngừng quét định kỳ; bạn vẫn có thể nhấn “Kiểm tra ngay” bất cứ lúc nào.</span>
+          </div>
+          <input type="checkbox" id="setAutodebugAuto" class="switch" />
+        </div>
+        <div class="field two">
+          <div>
+            <label>Khoảng thời gian kiểm tra</label>
+            <select id="setAutodebugInterval">
+              <option value="1">Mỗi 1 phút</option>
+              <option value="5">Mỗi 5 phút</option>
+              <option value="10">Mỗi 10 phút (khuyên dùng)</option>
+              <option value="30">Mỗi 30 phút</option>
+              <option value="60">Mỗi 1 giờ</option>
+            </select>
+          </div>
+          <div class="switch-field" style="align-items:center">
+            <div>
+              <label>Thông báo khi phát hiện vấn đề mới</label>
+              <span class="sub">Chỉ thông báo vấn đề nghiêm trọng; không lặp lại thông báo về vấn đề đã biết.</span>
+            </div>
+            <input type="checkbox" id="setAutodebugNotify" class="switch" />
+          </div>
+        </div>
+        <div class="runtime-actions">
+          <button class="btn primary sm" id="btnAutodebugRun">Kiểm tra ngay</button>
+          <button class="btn ghost sm" id="btnAutodebugReport">Xuất báo cáo chẩn đoán</button>
+          <span class="inline-note" id="autodebugStateText">Chưa kiểm tra</span>
+        </div>
+        <div id="autodebugList" class="dbg-list"></div>
+      </div>
+
+      <details class="advanced-group" data-cat="perf">
+        <summary>Cài đặt nâng cao (thường không cần thay đổi)</summary>
+      <div class="group" data-cat="perf">
+        <div class="group-title">Môi trường Android</div>
+        <div class="field">
+          <label>Môi trường Android</label>
+          <div class="row">
+            <input id="setEngineLabel" type="text" readonly value="Môi trường tích hợp ApkStart (QEMU + Android 14, chạy độc lập)" />
+          </div>
+          <span class="sub">ApkStart chỉ dùng môi trường riêng; adb, trình giả lập và ảnh hệ thống được tự tải và quản lý.
+            Ứng dụng không dò tìm, tiếp quản hay phụ thuộc vào trình giả lập khác trên máy (MuMu / LDPlayer / BlueStacks / WSA).
+            Vì vậy việc đổi máy hoặc cập nhật trình giả lập khác không ảnh hưởng đến ApkStart.</span>
+        </div>
+        <div class="field">
+          <label>Đường dẫn adb</label>
+          <input id="setAdbPath" type="text" placeholder="Để trống để tự tìm trong PATH / Android SDK" />
+        </div>
+        <div class="field">
+          <label>Địa chỉ thiết bị</label>
+          <span class="sub" id="deviceAddrNote">ApkStart tự cấp (emulator-5554; tự chọn cổng tiếp theo nếu bị trùng), không cần nhập.</span>
+        </div>
+        <div class="field">
+          <label>Ảnh hệ thống (ISO)</label>
+          <input id="setSystemImage" type="text" placeholder="Đường dẫn ISO hoặc IMG của Android-x86 / Bliss OS; để trống để dùng vị trí mặc định" />
+        </div>
+        <div class="field two">
+          <div>
+            <label>Bộ nhớ (MB, 0 = tự động)</label>
+            <input id="setMemory" type="number" min="0" step="512" />
+          </div>
+          <div>
+            <label>Lõi CPU (0 = tự động)</label>
+            <input id="setCores" type="number" min="0" max="16" />
+          </div>
+        </div>
+        <div class="field">
+          <span class="sub" id="builtinResNote"></span>
+        </div>
+        <div class="field">
+          <label>Tự giải phóng khi nhàn rỗi (phút, 0 = không giải phóng)</label>
+          <input id="setIdle" type="number" min="0" step="1" />
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Ảnh hệ thống tương thích chung (tự quản lý)</label>
+            <span class="sub">Hiện chỉ dùng một ảnh Android 14 tương thích cho cả ứng dụng x86 và ARM; ảnh sẽ tự tải khi cần chạy ứng dụng ARM. Công tắc này chỉ để tương thích với cài đặt cũ.</span>
+          </div>
+          <input type="checkbox" id="setCompat" class="switch" />
+        </div>
+        <div class="field" id="compatInstallField" hidden>
+          <label>Ảnh hệ thống tương thích</label>
+          <div class="row">
+            <span class="inline-note" id="compatImgStatus">Chưa tải xuống</span>
+            <button class="btn ghost sm" id="btnInstallPlay">Tải ảnh tương thích</button>
+          </div>
+        </div>
+        <div class="runtime-actions">
+          <button class="btn ghost sm" id="btnRuntimeStart">Khởi động môi trường</button>
+          <button class="btn ghost sm" id="btnRuntimeStop">Dừng máy ảo tích hợp</button>
+          <span class="inline-note" id="probeResult"></span>
+        </div>
+      </div>
+      </details>
+
+      <div class="group" data-cat="display">
+        <div class="group-title">Cài đặt Android (không cần mở màn hình chính)</div>
+        <div class="field">
+          <label>Trạng thái</label>
+          <div class="row">
+            <span class="inline-note" id="androidStatus">Môi trường chưa khởi động</span>
+            <button class="btn ghost sm" id="btnAndroidRefresh">Làm mới</button>
+            <button class="btn ghost sm" id="btnAndroidTune">Tối ưu hiệu năng</button>
+          </div>
+          <span class="sub">Tắt hiệu ứng hệ thống, tăng giới hạn tiến trình nền và thêm ứng dụng hiện tại vào danh sách miễn trừ pin. Hiệu quả rõ nhất trên máy cấu hình thấp.</span>
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Wi-Fi</label>
+            <span class="sub">Wi-Fi bên trong máy ảo Android; tắt để tiết kiệm một phần CPU.</span>
+          </div>
+          <input type="checkbox" id="setAndroidWifi" class="switch" />
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Chế độ máy bay</label>
+            <span class="sub">Ngắt hoàn toàn kết nối mạng, kể cả dữ liệu di động. Bật khi cần tắt mạng.</span>
+          </div>
+          <input type="checkbox" id="setAndroidAirplane" class="switch" />
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Hiệu ứng hệ thống</label>
+            <span class="sub">Tắt để chuyển màn hình nhanh hơn; không ảnh hưởng chức năng.</span>
+          </div>
+          <input type="checkbox" id="setAndroidAnim" class="switch" />
+        </div>
+        <div class="field">
+          <label>Âm lượng đa phương tiện</label>
+          <div class="row">
+            <input type="range" id="setAndroidVolume" min="0" max="100" step="1" style="flex:1" />
+            <span class="inline-note" id="androidVolumeText">—</span>
+          </div>
+        </div>
+        <div class="field two">
+          <div>
+            <label>Cỡ chữ</label>
+            <select id="setAndroidFont">
+              <option value="0.85">Nhỏ</option>
+              <option value="1.00">Tiêu chuẩn</option>
+              <option value="1.15">Lớn</option>
+              <option value="1.30">Rất lớn</option>
+            </select>
+          </div>
+          <div>
+            <label>Kích thước hiển thị</label>
+            <select id="setAndroidDensity">
+              <option value="240">Gọn (tiết kiệm tài nguyên)</option>
+              <option value="320">Tiêu chuẩn</option>
+              <option value="420">Thoáng</option>
+              <option value="480">Rất lớn</option>
+            </select>
+          </div>
+        </div>
+        <div class="runtime-actions">
+          <button class="btn ghost sm" id="btnAndroidSettings">Cài đặt Android</button>
+          <button class="btn ghost sm" id="btnAndroidDisplay">Cài đặt hiển thị</button>
+          <button class="btn ghost sm" id="btnAndroidSound">Cài đặt âm thanh</button>
+          <button class="btn ghost sm" id="btnAndroidLocale">Cài đặt ngôn ngữ</button>
+          <button class="btn ghost sm" id="btnAndroidApps">Quản lý ứng dụng</button>
+        </div>
+      </div>
+
+      <div class="group" data-cat="files">
+        <div class="group-title">Màn hình nền và ứng dụng</div>
+        <div class="field switch-field">
+          <div>
+            <label>Tự tạo lối tắt trên màn hình nền sau khi cài</label>
+            <span class="sub">Lối tắt dùng biểu tượng thật của ứng dụng; nhấp đúp để mở trực tiếp</span>
+          </div>
+          <input type="checkbox" id="setAutoShortcut" class="switch" />
+        </div>
+        <div class="field switch-field">
+          <div>
+            <label>Thêm vào menu Start</label>
+            <span class="sub">Có thể tìm ứng dụng bằng Windows Search; các cửa sổ cũng được nhóm theo ứng dụng trên thanh tác vụ</span>
+          </div>
+          <input type="checkbox" id="setStartMenuShortcut" class="switch" />
+        </div>
+        <div class="field">
+          <label>Thư mục lối tắt</label>
+          <input id="setShortcutDir" type="text" placeholder="Để trống = màn hình nền" />
+        </div>
+        <div class="runtime-actions">
+          <button class="btn ghost sm" id="btnRebuildShortcuts">Tạo lại lối tắt</button>
+          <span class="inline-note">Nhấn để khôi phục lối tắt theo cài đặt hiện tại nếu biểu tượng bị xóa hoặc phần mềm bảo mật chặn.</span>
+        </div>
+      </div>
+
+      <div class="group" data-cat="files">
+        <div class="group-title">Chia sẻ tệp</div>
+        <div class="field">
+          <label>Thư mục chia sẻ trên máy tính</label>
+          <div class="row">
+            <input id="setSharedDir" type="text" />
+            <button class="btn ghost sm" id="btnBrowseShared">Duyệt</button>
+            <button class="btn ghost sm" id="btnOpenShared">Mở</button>
+            <button class="btn ghost sm" id="btnSyncShared">Đồng bộ ngay</button>
+            <button class="btn primary sm" id="btnSaveShared">Lưu và di chuyển</button>
+          </div>
+          <span class="sub">Các tệp trong thư mục cũ sẽ tự chuyển sang thư mục mới; việc chia sẻ tệp đang hoạt động không bị ảnh hưởng.</span>
+        </div>
+        <div class="field">
+          <label>Thư mục tương ứng trong Android</label>
+          <input id="setDeviceSharedDir" type="text" placeholder="/sdcard/ApkStartShared" />
+        </div>
+        <p class="note">Hai thư mục được đồng bộ hai chiều liên tục. Tệp lưu tại đây từ ứng dụng Android sẽ xuất hiện trong thư mục chia sẻ trên máy tính.</p>
+      </div>
+
+      <div class="group" data-cat="files">
+        <div class="group-title">Tích hợp hệ thống</div>
+        <div class="field switch-field">
+          <div>
+            <label>Liên kết tệp .apk</label>
+            <span class="sub">Nhấp đúp APK để cài bằng ApkStart (chỉ áp dụng cho tài khoản hiện tại, không cần quyền quản trị)</span>
+          </div>
+          <button class="btn ghost sm" id="btnAssoc">Đang kiểm tra…</button>
+        </div>
+        <div class="field">
+          <label>Thư mục dữ liệu môi trường (ảnh hệ thống · ứng dụng · ảnh chụp)</label>
+          <div class="row">
+            <input id="setRuntimeDir" type="text" readonly placeholder="Mặc định: thư mục dữ liệu người dùng trên ổ C" />
+            <button class="btn ghost sm" id="btnBrowseRuntimeDir">Duyệt</button>
+            <button class="btn ghost sm" id="btnOpenData">Mở</button>
+          </div>
+          <span class="sub">Thư mục này chiếm nhiều dung lượng nhất (vài GB). Chuyển sang ổ đĩa khác giúp giảm tải cho ổ C. Cần khởi động lại ứng dụng sau khi đổi; dữ liệu hiện có không tự di chuyển (hãy sao chép thủ công rồi xóa thư mục cũ).</span>
+        </div>
+        <div class="field">
+          <label>Thư mục dữ liệu Android (ứng dụng, trò chơi và ảnh chụp khởi động nhanh)</label>
+          <div class="row">
+            <input id="setAvdDir" type="text" readonly placeholder="Mặc định: thư mục avd trong thư mục môi trường" />
+            <button class="btn ghost sm" id="btnBrowseAvdDir">Duyệt</button>
+            <button class="btn ghost sm" id="btnOpenAvdDir">Mở</button>
+          </div>
+          <span class="sub">Đây là phần chiếm dung lượng chính: phân vùng dữ liệu (mặc định 6 GB, có thể tăng ở trên) và ảnh chụp khởi động nhanh (khoảng 2–3 GB).
+            Nếu thiếu dung lượng, hãy chuyển sang ổ khác (ví dụ D:) rồi khởi động lại ứng dụng; có thể di chuyển toàn bộ <code>apkstart.avd</code> từ thư mục cũ rồi xóa bản cũ.</span>
+        </div>
+        <div class="field">
+          <label>Gỡ cài đặt ApkStart</label>
+          <div class="row">
+            <button class="btn ghost sm" id="btnUninstall">Gỡ cài đặt</button>
+            <span class="inline-note">Thao tác sẽ hủy liên kết .apk và gỡ chương trình. Với bản portable, hãy xóa thư mục theo hướng dẫn.</span>
+          </div>
+        </div>
+      </div>
+      <div class="group" id="updateGroup" data-cat="about">
+        <div class="group-title">Cập nhật phần mềm</div>
+        <div class="field">
+          <label>Phiên bản hiện tại <span class="inline-note" id="updateCurrent">—</span></label>
+          <div class="row">
+            <span class="inline-note" id="updateState">Chưa kiểm tra</span>
+            <span style="flex:1"></span>
+            <button class="btn ghost sm" id="btnCheckUpdate">Kiểm tra cập nhật</button>
+            <button class="btn primary sm" id="btnDoUpdate" style="display:none" hidden>Cập nhật ngay</button>
+          </div>
+          <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
+          <span class="sub" id="updateNote">
+            Tải phiên bản mới nhất từ GitHub (RoutineMiku/apkstart). Bản nhẹ sẽ tải gói portable và tự thay thế tệp chương trình;
+            môi trường Android, ứng dụng đã cài và ảnh chụp sẽ không bị ảnh hưởng.
+          </span>
+        </div>
+      </div>
+
+      <div class="group" id="aboutGroup" data-cat="about">
+        <div class="group-title">Giới thiệu</div>
+        <div class="about-box">
+          <div class="about-brand">
+            <img class="about-logo" src="assets/logo.png" alt="ApkStart Logo" draggable="false" />
+          </div>
+          <div class="about-qrs">
+            <div class="about-qr">
+              <img src="assets/wechat-qr.jpg" alt="Mã QR tài khoản WeChat" width="112" height="112" />
+              <span class="about-qr-tip">Quét mã để theo dõi tài khoản WeChat</span>
+            </div>
+            <div class="about-qr">
+              <img src="assets/douyin-qr.jpg" alt="Mã QR Douyin" width="112" height="112" />
+              <span class="about-qr-tip">Douyin · Nhật thường MIKU</span>
+            </div>
+          </div>
+          <div class="about-info">
+            <div class="about-name">ApkStart <span class="about-ver" id="aboutVer"></span></div>
+            <p class="note">Trình chạy ứng dụng Android trên Windows: cài APK, tạo lối tắt màn hình nền, chạy trong cửa sổ riêng và chia sẻ tệp hai chiều.</p>
+            <div class="about-links">
+              <button class="btn ghost sm" id="btnOpenManual">Mở hướng dẫn sử dụng và khắc phục sự cố</button>
+              <a href="https://github.com/RoutineMiku/apkstart" target="_blank" rel="noopener">GitHub · RoutineMiku/apkstart</a>
+              <a href="https://v.douyin.com/9TIIxVCANig/" target="_blank" rel="noopener">Douyin · @DailyMIKU (liên hệ tác giả)</a>
+              <span class="powered">Powered by <b>RoutineMiku</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    <footer class="modal-foot">
+      <span class="inline-note">Thay đổi cài đặt có hiệu lực ngay</span>
+      <button class="btn primary" id="btnDoneSettings">Hoàn tất</button>
+    </footer>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
